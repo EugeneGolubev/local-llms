@@ -31,3 +31,4 @@
 | Этап | Статус |
 |---|---|
 | 1. Open WebUI на ПК | Готов 2026-12-06: Docker Desktop 4.101.0 (статистика выключена, автозапуск), Open WebUI 0.13.5 на 127.0.0.1:8080, видит 5 моделей Ollama 0.40.21, регистрация закрыта, модель выгружается через 5 мин. Конфиг — [pc/open-webui/docker-compose.yml](pc/open-webui/docker-compose.yml). Бэкап данных — `backups/` на ПК (вне git) |
+| 2. Пресеты моделей | Готов 2026-12-06: 6 пресетов «быстро/думать» для Qwen 9B, Qwen 27B uncensored, Gemma 12B и 26B ([presets.json](pc/open-webui/presets.json)), `botty-pc` скрыт в Open WebUI |

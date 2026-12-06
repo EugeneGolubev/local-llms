@@ -16,9 +16,9 @@ powershell -ExecutionPolicy Bypass -File .\open-webui\tools\check-stack.ps1
 
 С ключом `-WaitUnload` дополнительно ждет 6 минут без запросов и проверяет, что Ollama и Whisper выгрузились из памяти (не пользуйтесь чатом и голосом в это время).
 
-**Норма:** «Итог: все проверки прошли». WARN по переменным Ollama — сверить с ожидаемыми: `OLLAMA_KEEP_ALIVE=5m`, `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_CONTEXT_LENGTH=8192`.
+**Норма:** «Итог: все проверки прошли». Переменные Ollama читаются из `%USERPROFILE%\botty-ollama\ollama.env` (Ollama запускает задача «Botty Ollama»), затем из окружения Windows; ожидаются `OLLAMA_KEEP_ALIVE=5m`, `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_CONTEXT_LENGTH=8192`.
 
-Скрипт печатает адрес ПК в tailnet — его не публиковать.
+Адрес ПК в tailnet скрыт; показать — ключ `-ShowAddress` (вывод с ним не публиковать).
 
 ## 1. Ollama (этап 1)
 

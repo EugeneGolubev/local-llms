@@ -21,7 +21,7 @@
 | `open-webui\.env` | `KOKORO_HF_OFFLINE=1`, `KOKORO_REVISION=d649c57b239b18c4c384378127cbf01dba039bc1` (коммит модели закреплён) |
 | Docker | образ `local/kokoro-ru:1` (906 МБ), том `open-webui_kokoro-ru-cache` (1,19 ГБ: kokoro-ru 635 МБ, RUAccent 501 МБ) |
 | `open-webui\tools\` | `tts_compare.py` (сравнение голосов), в `set_audio.py` добавлен режим `kokoro` |
-| ярлык | `8 Сравнить голоса.cmd` |
+| ярлык | `10 Сравнить голоса.cmd` |
 
 **Не трогали:** Ollama, Botty Home, брандмауэр, Tailscale, контейнер speaches.
 
@@ -96,7 +96,7 @@
 3. Что сейчас загружено: `curl.exe -s http://127.0.0.1:8880/api/ps` (`loaded`, `idle_s`, `ttl_s`).
 4. Закрыть тяжёлые программы: синтез работает на процессоре.
 
-### Сравнение голосов (ярлык `8 Сравнить голоса.cmd`)
+### Сравнение голосов (ярлык `10 Сравнить голоса.cmd`)
 
 Или вручную:
 ```powershell
@@ -168,7 +168,7 @@ docker compose -f .\open-webui\docker-compose.yml up -d --remove-orphans
 docker volume rm open-webui_kokoro-ru-cache
 docker image rm local/kokoro-ru:1
 ```
-После этого папку `kokoro-ru\` и ярлык `8 Сравнить голоса.cmd` можно удалить.
+После этого папку `kokoro-ru\` и ярлык `10 Сравнить голоса.cmd` можно удалить.
 
 После отката: `2 Проверить всё.cmd` и проверка C из [VOICE.md](VOICE.md).
 

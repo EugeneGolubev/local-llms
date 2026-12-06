@@ -94,7 +94,7 @@ powershell -ExecutionPolicy Bypass -File .\open-webui\tools\check-stack.ps1
 |---|---|---|
 | kokoro-ru жив | `curl.exe -s http://127.0.0.1:8880/health` | `OK` |
 | Что загружено | `curl.exe -s http://127.0.0.1:8880/api/ps` | `loaded` пуст после 5 мин простоя |
-| Сравнение с Piper, 10 фраз | ярлык `8 Сравнить голоса.cmd` | kokoro: RTF ~0,2, ошибки только в числах |
+| Сравнение с Piper, 10 фраз | ярлык `10 Сравнить голоса.cmd` | kokoro: RTF ~0,2, ошибки только в числах |
 | Open WebUI видит kokoro-ru | `docker exec open-webui python -c "import urllib.request;print(urllib.request.urlopen('http://kokoro-ru:8880/health').read())"` | `b'OK'` |
 | Офлайн | `docker exec kokoro-ru printenv HF_HUB_OFFLINE` | `1` |
 | Выгрузить сразу | `curl.exe -s -X POST http://127.0.0.1:8880/api/unload` | `{"unloaded":true}` или `false`, если пусто |

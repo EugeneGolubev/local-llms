@@ -1,11 +1,16 @@
-# Local LLM: Open WebUI on the PC (stage 1). Working copy: "AI Projects\Local LLM\open-webui".
-# Listens on 127.0.0.1 only; remote access via `tailscale serve` (stage 3, see pc/tailscale/README.md).
-# WEBUI_URL comes from a local .env next to this file (not in git): WEBUI_URL=https://<pc>.<tailnet>.ts.net
+# Local LLM: Open WebUI (stage 1) + Speaches speech server (stages 4-5) on the PC.
+# Working copy: "AI Projects\Local LLM\open-webui". Start: `docker compose up -d`.
+# Ports are bound to localhost only; remote access via `tailscale serve` (stage 3, see pc/tailscale/README.md).
+# Local .env next to this file (not in git):
+#   WEBUI_URL=https://<pc>.<tailnet>.ts.net
+#   SPEACHES_HF_OFFLINE=1        # after the speech models are downloaded (see VOICE.md)
 services:
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
     container_name: open-webui
     restart: unless-stopped
+    depends_on:
+      - speaches
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
@@ -24,6 +29,35 @@ services:
       WEBUI_NAME: "Local LLM"
       WEBUI_URL: "${WEBUI_URL:-http://localhost:8080}"
       ENABLE_SIGNUP: "false"
-      # After stage 4 (local Whisper): OFFLINE_MODE: "true"
+      # Speech-recognition language is a per-user setting (Settings -> Audio -> Language),
+      # set to "ru" in webui.db (tools/stt_language.py). Do NOT set WHISPER_LANGUAGE here:
+      # it would override the user setting and make switching to English impossible.
+      # OFFLINE_MODE: "true" is not enabled yet (separate decision, see VOICE.md).
+
+  # Speech server: Whisper STT + Piper ru TTS on CPU, so VRAM stays for Ollama.
+  # Open WebUI reaches it inside the compose network: http://speaches:8000/v1
+  speaches:
+    image: ghcr.io/speaches-ai/speaches:latest-cpu
+    container_name: speaches
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"   # local checks only
+    volumes:
+      - hf-hub-cache:/home/ubuntu/.cache/huggingface/hub
+    environment:
+      # Unload Whisper after 300 s idle. This Speaches version has no STT_/TTS_/VAD_MODEL_TTL;
+      # Piper voices and VAD unload on their own built-in timeout.
+      WHISPER__TTL: "300"
+      WHISPER__INFERENCE_DEVICE: "cpu"
+      WHISPER__COMPUTE_TYPE: "int8"
+      # i7-12700KF: 8 performance cores. 8 threads is fastest (0 = 4 threads; 12/16 are slower).
+      WHISPER__CPU_THREADS: "8"
+      ENABLE_UI: "false"
+      LOG_LEVEL: "info"
+      HF_HUB_OFFLINE: "${SPEACHES_HF_OFFLINE:-0}"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+
 volumes:
   open-webui:
+  hf-hub-cache:

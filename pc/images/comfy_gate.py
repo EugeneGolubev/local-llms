@@ -342,6 +342,10 @@ class Gate:
         p = self.proc
         self.proc = None
         if p and p.poll() is None:
+            if os.name == "nt":
+                # venv python.exe is a launcher: the real ComfyUI is its child -> kill the whole tree
+                subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             p.terminate()
             try:
                 p.wait(20)

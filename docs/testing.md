@@ -31,6 +31,7 @@ powershell -ExecutionPolicy Bypass -File .\open-webui\tools\check-stack.ps1
   ```
 - **Норма:** версия печатается; в `ollama ps` при активном чате одна модель, `100% GPU`, контекст 8192; через 5 минут простоя список пуст.
 - **Если не так:** Ollama стартует при входе в Windows — проверить значок в трее. `xx% CPU / yy% GPU` значит модель не влезла в видеопамять: проверить, не занята ли VRAM чем-то еще (`nvidia-smi`).
+- **В чате `llama-server process has terminated: exit status 0xc0000409 ... CUDA error: shared object initialization failed`** (случай 2026-12-06 с Gemma 26B): процесс Ollama после долгой работы попал в сбойное состояние CUDA, падала загрузка одной модели (flash attention), другие грузились. Видеокарта, драйвер и настройки были в порядке. Лог: `%USERPROFILE%\botty-ollama\ollama-serve.log`. Лечится перезапуском Ollama (она часть Botty Home — Botty без модели несколько секунд): остановить задачу «Botty Ollama», процессы `ollama.exe` и `llama-server.exe`, затем `Start-ScheduledTask "Botty Ollama"`; настройки не менять. Если будет повторяться — отдельное решение о выключении flash attention для модели.
 - **Связь Open WebUI → Ollama:**
   ```powershell
   docker exec open-webui python -c "import urllib.request,json;print([m['name'] for m in json.load(urllib.request.urlopen('http://host.docker.internal:11434/api/tags'))['models']])"

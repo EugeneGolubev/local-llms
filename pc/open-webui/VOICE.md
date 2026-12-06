@@ -61,6 +61,8 @@ docker exec -e PYTHONIOENCODING=utf-8 open-webui python /tmp/stt_lang_test.py
 - **На ПК:** ярлык `3 Выгрузить модели.cmd` или `tools\unload-models.ps1` — `ollama stop` для загруженных моделей и `docker restart speaches` (~5 с), если в Speaches что-то загружено (`GET http://127.0.0.1:8000/api/ps` → `{"models":[...]}`).
 - **Не использовать `DELETE /api/ps/<id>` и `POST /api/ps/<id>` в Speaches.** В этой версии DELETE для Whisper зависает навсегда (`unload_model` держит нереентерабельный lock, а колбэк выгрузки берёт его ещё раз), после чего любое распознавание висит до `docker restart speaches`. POST для голоса Piper пытается загрузить его как Whisper, падает с 500 и оставляет «мёртвую» запись в `/api/ps`.
 
+Более живой голос kokoro-ru (этап 5б) описан в [KOKORO.md](KOKORO.md).
+
 Другие голоса: в поле TTS модели указать `speaches-ai/piper-ru_RU-dmitri-medium`, `-denis-medium` или `-ruslan-medium`.
 
 ## Модели в Speaches

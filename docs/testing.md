@@ -86,6 +86,19 @@ powershell -ExecutionPolicy Bypass -File .\open-webui\tools\check-stack.ps1
 | Подбор потоков Whisper | `stt-threads-bench.ps1 -Threads 0,12,8` | лучшее значение последним |
 | Руками | микрофон → текст; динамик под ответом → голос; наушники → разговор | всё по-русски |
 
+## 5б. Голос kokoro-ru
+
+Подробно, с замерами и откатом: [pc/open-webui/KOKORO.md](../pc/open-webui/KOKORO.md). Коротко:
+
+| Что | Команда | Норма |
+|---|---|---|
+| kokoro-ru жив | `curl.exe -s http://127.0.0.1:8880/health` | `OK` |
+| Что загружено | `curl.exe -s http://127.0.0.1:8880/api/ps` | `loaded` пуст после 5 мин простоя |
+| Сравнение с Piper, 10 фраз | ярлык `8 Сравнить голоса.cmd` | kokoro: RTF ~0,2, ошибки только в числах |
+| Open WebUI видит kokoro-ru | `docker exec open-webui python -c "import urllib.request;print(urllib.request.urlopen('http://kokoro-ru:8880/health').read())"` | `b'OK'` |
+| Офлайн | `docker exec kokoro-ru printenv HF_HUB_OFFLINE` | `1` |
+| Выгрузить сразу | `curl.exe -s -X POST http://127.0.0.1:8880/api/unload` | `{"unloaded":true}` или `false`, если пусто |
+
 ## 6. Выгрузка из памяти по простою (этапы 1, 4)
 
 - **Зачем:** видеопамять или ОЗУ заняты, когда ничего не происходит.
@@ -108,6 +121,7 @@ powershell -ExecutionPolicy Bypass -File .\open-webui\tools\check-stack.ps1
 
 ## 7. Ничего не уходит наружу
 
+- **kokoro-ru:** `HF_HUB_OFFLINE=1`, коммит модели закреплён в `.env` (см. 5б).
 - **Speaches:** `HF_HUB_OFFLINE=1` (см. 4–5); строгая проверка — отключить интернет на ПК, оставить LAN, прогнать `voice-test.ps1`.
 - **Open WebUI:** в compose выключены обновления, телеметрия, OpenAI API, веб-поиск, community sharing.
 - **Tailscale:** логи клиента выключены (`TS_NO_LOGS_NO_SUPPORT=true` в `C:\ProgramData\Tailscale\tailscaled-env.txt`).

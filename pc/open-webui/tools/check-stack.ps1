@@ -5,7 +5,7 @@
 .DESCRIPTION
   Печатает OK / WARN / FAIL по пунктам:
    - Ollama: переменные окружения, отвечает ли API, что загружено (ollama ps).
-   - Docker: контейнеры open-webui и speaches запущены, порты только на 127.0.0.1.
+   - Docker: контейнеры open-webui, speaches и kokoro-ru запущены, порты только на 127.0.0.1.
    - Open WebUI: http://127.0.0.1:8080/health.
    - Speaches: http://127.0.0.1:8000/health, скачанные модели.
    - Tailscale: подключен, serve включен, Funnel выключен, HTTPS-адрес отвечает.
@@ -46,7 +46,7 @@ if ((Http "http://127.0.0.1:11434/api/version") -eq 200) { Ok "Ollama API отв
 & ollama ps | Out-Host
 
 Write-Host "`n== Docker" -ForegroundColor Cyan
-foreach ($name in @("open-webui", "speaches")) {
+foreach ($name in @("open-webui", "speaches", "kokoro-ru")) {
   $state = & docker inspect -f "{{.State.Status}}" $name 2>$null
   if ($state -eq "running") { Ok "контейнер $name запущен" } else { Fail "контейнер ${name}: '$state'" }
   $ports = & docker port $name 2>$null
@@ -64,6 +64,14 @@ if ((Http "http://127.0.0.1:8000/health") -eq 200) {
   try { (Invoke-RestMethod "http://127.0.0.1:8000/v1/models").data.id | ForEach-Object { "      модель: $_" } | Out-Host } catch { Warn "не удалось получить список моделей" }
 } else { Fail "Speaches не отвечает на 127.0.0.1:8000" }
 
+Write-Host "`n== kokoro-ru (этап 5б)" -ForegroundColor Cyan
+if ((Http "http://127.0.0.1:8880/health") -eq 200) {
+  Ok "kokoro-ru /health"
+  try { $k = Invoke-RestMethod "http://127.0.0.1:8880/api/ps"; "      загружено: $($k.loaded -join ', '); ttl $($k.ttl_s) s; $($k.precision)" | Out-Host } catch {}
+  $off = & docker exec kokoro-ru printenv HF_HUB_OFFLINE 2>$null
+  if ($off -eq "1") { Ok "kokoro-ru офлайн (HF_HUB_OFFLINE=1)" } else { Warn "kokoro-ru не в офлайне: HF_HUB_OFFLINE='$off'" }
+} else { Fail "kokoro-ru не отвечает на 127.0.0.1:8880" }
+
 Write-Host "`n== Tailscale" -ForegroundColor Cyan
 $ts = $null
 try { $ts = & tailscale status --json | ConvertFrom-Json } catch {}
@@ -79,7 +87,7 @@ if ($ts -and $ts.BackendState -eq "Running") {
 
 Write-Host "`n== Видеопамять" -ForegroundColor Cyan
 & nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader | Out-Host
-& docker stats --no-stream --format "{{.Name}}: RAM {{.MemUsage}}" open-webui speaches | Out-Host
+& docker stats --no-stream --format "{{.Name}}: RAM {{.MemUsage}}" open-webui speaches kokoro-ru | Out-Host
 
 if ($WaitUnload) {
   Write-Host "`n== Жду 6 минут без запросов (не пользуйтесь чатом)..." -ForegroundColor Cyan
@@ -87,8 +95,9 @@ if ($WaitUnload) {
   $loaded = (& ollama ps | Select-Object -Skip 1 | Where-Object { $_.Trim() })
   if (-not $loaded) { Ok "Ollama выгрузила модель" } else { Fail "Ollama держит модель: $loaded" }
   & nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader | Out-Host
-  & docker stats --no-stream --format "{{.Name}}: RAM {{.MemUsage}}" speaches | Out-Host
+  & docker stats --no-stream --format "{{.Name}}: RAM {{.MemUsage}}" speaches kokoro-ru | Out-Host
   Write-Host "      RAM speaches должна быть заметно меньше, чем сразу после распознавания (Whisper выгружен)."
+  try { $k = Invoke-RestMethod "http://127.0.0.1:8880/api/ps"; if (-not $k.loaded) { Ok "kokoro-ru выгрузил модель" } else { Fail "kokoro-ru держит: $($k.loaded -join ', ')" } } catch {}
 }
 
 Write-Host ""

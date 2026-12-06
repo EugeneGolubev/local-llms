@@ -2,3 +2,4 @@ backups/
 .env
 voice-samples/
 *.bak-*
+__pycache__/

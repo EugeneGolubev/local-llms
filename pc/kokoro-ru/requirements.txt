@@ -7,6 +7,8 @@ soundfile==0.13.1
 huggingface_hub==0.33.0
 ruaccent==1.6.0
 transformers==4.52.4
-phonemizer==3.3.0
-misaki==0.7.4
+# phonemizer-fork (not phonemizer): ru_g2p.py needs EspeakWrapper.set_data_path
+phonemizer-fork==3.3.2
+espeakng-loader==0.2.4
+misaki==0.9.4
 num2words==0.5.14

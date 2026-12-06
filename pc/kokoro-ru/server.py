@@ -98,14 +98,11 @@ def _load_g2p():
     S.repo_dir = _download()
     if S.repo_dir not in sys.path:
         sys.path.insert(0, S.repo_dir)
-    # ru_g2p.py looks for espeak-data/ next to itself.
-    cwd = os.getcwd()
-    os.chdir(S.repo_dir)
-    try:
-        from ru_g2p import RuG2P  # noqa: E402  (file from the model repo)
-        S.g2p = RuG2P()
-    finally:
-        os.chdir(cwd)
+    # ru_g2p.py looks for espeak-data/ next to its resolved __file__, but in the
+    # HF cache that is a symlink into blobs/, so pass the snapshot paths explicitly.
+    from ru_g2p import RuG2P  # noqa: E402  (file from the model repo)
+    S.g2p = RuG2P(espeak_data=os.path.join(S.repo_dir, "espeak-data"),
+                  vocab_path=os.path.join(S.repo_dir, "kokoro-config.json"))
     with open(os.path.join(S.repo_dir, "config.json"), encoding="utf-8") as f:
         S.vocab = json.load(f)["vocab"]
     log.info("g2p loaded in %.1f s", time.time() - t)
@@ -139,6 +136,11 @@ def unload(reason: str = "") -> bool:
         for m in [m for m in sys.modules if m == "ru_g2p" or m.startswith("ruaccent")]:
             sys.modules.pop(m, None)
         gc.collect()
+        try:  # give freed memory back to the OS (glibc keeps it otherwise)
+            import ctypes
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+        except Exception:  # noqa: BLE001
+            pass
         log.info("unloaded %s", reason)
         return True
 

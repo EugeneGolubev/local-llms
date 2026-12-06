@@ -1,5 +1,6 @@
 # Local LLM: Open WebUI on the PC (stage 1). Working copy: "AI Projects\Local LLM\open-webui".
-# Listens on 127.0.0.1 only; remote access comes later via `tailscale serve` (stage 3).
+# Listens on 127.0.0.1 only; remote access via `tailscale serve` (stage 3, see pc/tailscale/README.md).
+# WEBUI_URL comes from a local .env next to this file (not in git): WEBUI_URL=https://<pc>.<tailnet>.ts.net
 services:
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
@@ -21,6 +22,7 @@ services:
       DO_NOT_TRACK: "true"
       SCARF_NO_ANALYTICS: "true"
       WEBUI_NAME: "Local LLM"
+      WEBUI_URL: "${WEBUI_URL:-http://localhost:8080}"
       ENABLE_SIGNUP: "false"
       # After stage 4 (local Whisper): OFFLINE_MODE: "true"
 volumes:

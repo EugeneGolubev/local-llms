@@ -1,0 +1,68 @@
+{
+  "presets": [
+    {
+      "id": "gemma-12b-fast",
+      "name": "Gemma 12B · быстро",
+      "base_model_id": "gemma-4-12b-lms:latest",
+      "params": {
+        "system": "Отвечай по-русски, если пользователь не пишет на другом языке. Отвечай по существу, без лишних вступлений. Используй Markdown, когда это помогает.",
+        "think": false,
+        "temperature": 1.0
+      },
+      "meta": { "description": "Gemma 4 12B без размышлений" }
+    },
+    {
+      "id": "gemma-26b-heretic-think",
+      "name": "Gemma 26B heretic · думать",
+      "base_model_id": "gemma-4-26b-a4b-heretic-lms:latest",
+      "params": {
+        "system": "Отвечай по-русски, если пользователь не пишет на другом языке. Отвечай по существу, без лишних вступлений. Используй Markdown, когда это помогает. Размышляй кратко, не больше 5 шагов, затем сразу дай ответ.",
+        "think": true
+      },
+      "meta": { "description": "Gemma 4 26B A4B heretic с краткими размышлениями" }
+    },
+    {
+      "id": "qwen-27b-uncensored-fast",
+      "name": "Qwen 27B uncensored · быстро",
+      "base_model_id": "qwen3.8-27b-uncensored-lms:latest",
+      "params": {
+        "system": "Отвечай по-русски, если пользователь не пишет на другом языке. Отвечай по существу, без лишних вступлений. Используй Markdown, когда это помогает. /no_think",
+        "think": false
+      },
+      "meta": { "description": "Qwen3.8 27B uncensored без размышлений" }
+    },
+    {
+      "id": "qwen-27b-uncensored-think",
+      "name": "Qwen 27B uncensored · думать",
+      "base_model_id": "qwen3.8-27b-uncensored-lms:latest",
+      "params": {
+        "system": "Отвечай по-русски, если пользователь не пишет на другом языке. Отвечай по существу, без лишних вступлений. Используй Markdown, когда это помогает. Размышляй кратко, не больше 5 шагов, затем сразу дай ответ.",
+        "think": true
+      },
+      "meta": { "description": "Qwen3.8 27B uncensored с краткими размышлениями" }
+    },
+    {
+      "id": "qwen-9b-fast",
+      "name": "Qwen 9B · быстро",
+      "base_model_id": "qwen3.5-9b-lms:latest",
+      "params": {
+        "system": "Отвечай по-русски, если пользователь не пишет на другом языке. Отвечай по существу, без лишних вступлений. Используй Markdown, когда это помогает. /no_think",
+        "think": false,
+        "temperature": 0.7
+      },
+      "meta": { "description": "Qwen3.5 9B без размышлений: быстрые ответы" }
+    },
+    {
+      "id": "qwen-9b-think",
+      "name": "Qwen 9B · думать",
+      "base_model_id": "qwen3.5-9b-lms:latest",
+      "params": {
+        "system": "Отвечай по-русски, если пользователь не пишет на другом языке. Отвечай по существу, без лишних вступлений. Используй Markdown, когда это помогает. Размышляй кратко, не больше 5 шагов, затем сразу дай ответ.",
+        "think": true,
+        "temperature": 0.6
+      },
+      "meta": { "description": "Qwen3.5 9B с краткими размышлениями" }
+    }
+  ],
+  "hidden_base_models": ["botty-pc:latest"]
+}

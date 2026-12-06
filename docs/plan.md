@@ -78,7 +78,7 @@
 - Ollama извне tailnet и с телефона напрямую недоступна (правило «только Pi» на месте).
 - Разговор с телефона 20–30 минут без касания ПК: ПК не уходит в сон посреди ответа (см. риск в «Принятых решениях»).
 
-Итог (2026-12-06): Tailscale 1.106.4 на ПК (логи клиента выключены), `tailscale serve` → Open WebUI по HTTPS внутри tailnet, `WEBUI_URL` из локального `.env`; iPhone в tailnet. Open WebUI по LAN и по адресу tailnet напрямую не отвечает, Ollama через Tailscale недоступна, Funnel выключен. Сон ПК — см. «Принятые решения». ACL: в tailnet только устройства владельца, правило по умолчанию оставлено; сужаем, когда добавится berry. Подробности и откат — [pc/tailscale/README.md](../pc/tailscale/README.md). Попутно: пресет «Gemma 26B heretic · быстро».
+Итог (2026-12-06): Tailscale 1.106.4 на ПК (логи клиента выключены), `tailscale serve` → Open WebUI по HTTPS внутри tailnet, `WEBUI_URL` из локального `.env`; iPhone в tailnet. Open WebUI по LAN и по адресу tailnet напрямую не отвечает, Ollama через Tailscale недоступна, Funnel выключен. Сон ПК — см. «Принятые решения». ACL: в tailnet только устройства владельца, правило по умолчанию оставлено; сужаем, когда добавится berry. Tailscale на berry — отдельным шагом вместе с WoL (этап 6) или задачей B01 Botty Home (решение владельца 2026-12-06). Подробности и откат — [pc/tailscale/README.md](../pc/tailscale/README.md). Попутно: пресет «Gemma 26B heretic · быстро».
 
 ## Этап 4. Голосовой ввод (STT, русский)
 

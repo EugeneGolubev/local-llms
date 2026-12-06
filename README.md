@@ -30,4 +30,4 @@
 
 | Этап | Статус |
 |---|---|
-| 1. Open WebUI на ПК | Запущен 2026-12-06: Docker Desktop 4.76.0 (статистика выключена, автозапуск), Open WebUI 0.13.5 на 127.0.0.1:8080, видит Ollama 0.40.21. Конфиг — [pc/open-webui/docker-compose.yml](pc/open-webui/docker-compose.yml). Осталось: админ, `ENABLE_SIGNUP=false`, проверка выгрузки модели |
+| 1. Open WebUI на ПК | Готов 2026-12-06: Docker Desktop 4.101.0 (статистика выключена, автозапуск), Open WebUI 0.13.5 на 127.0.0.1:8080, видит 5 моделей Ollama 0.40.21, регистрация закрыта, модель выгружается через 5 мин. Конфиг — [pc/open-webui/docker-compose.yml](pc/open-webui/docker-compose.yml). Бэкап данных — `backups/` на ПК (вне git) |

@@ -91,6 +91,19 @@ powershell -ExecutionPolicy Bypass -File .\open-webui\tools\check-stack.ps1
 - **Команда:** `powershell -ExecutionPolicy Bypass -File .\open-webui\tools\check-stack.ps1 -WaitUnload` (или вручную через 5–6 минут: `ollama ps`, `curl.exe -s http://127.0.0.1:8000/api/ps`, `nvidia-smi`, `docker stats --no-stream speaches`).
 - **Норма:** `ollama ps` пуст, видеопамять ~1 ГБ (рабочий стол), `api/ps` Speaches пуст, RAM speaches ~1 ГБ или меньше.
 
+## 6а. Выгрузить модели сразу, не дожидаясь 5 минут
+
+- **Зачем:** освободить видеопамять под игру, другую программу или другую модель.
+- **Одной командой** (Ollama и Speaches):
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\open-webui\tools\unload-models.ps1
+  ```
+- **Вручную, только LLM:** `ollama ps` — имя модели, затем `ollama stop <имя>` (например `ollama stop gemma-4-26b-a4b-heretic-lms`).
+- **Вручную, только голос:** `curl.exe -s http://127.0.0.1:8000/api/ps` — что загружено; `curl.exe -X DELETE http://127.0.0.1:8000/api/ps/<id>` — выгрузить. Грубый вариант: `docker restart speaches`.
+- **Норма:** `ollama ps` пуст, видеопамять ~1–1,5 ГБ (рабочий стол), `api/ps` Speaches пуст.
+- **Учесть:** следующий вопрос снова загрузит модель (большие — 20–35 с). Botty Home тоже пользуется этой Ollama: если он в этот момент держит `botty-pc`, она тоже выгрузится и загрузится при следующем запросе Botty.
+- **С телефона:** отдельной кнопки нет; можно подключиться к ПК удаленно или просто подождать 5 минут.
+
 ## 7. Ничего не уходит наружу
 
 - **Speaches:** `HF_HUB_OFFLINE=1` (см. 4–5); строгая проверка — отключить интернет на ПК, оставить LAN, прогнать `voice-test.ps1`.

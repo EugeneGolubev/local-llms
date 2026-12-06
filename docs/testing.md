@@ -81,6 +81,8 @@ powershell -ExecutionPolicy Bypass -File .\open-webui\tools\check-stack.ps1
 | Настройки Audio в базе | раздел C в VOICE.md | engine `openai`, URL `http://speaches:8000/v1` |
 | Сквозной тест как в Open WebUI | раздел D в VOICE.md | `TTS bytes …`, `STT {"text": …}` |
 | Офлайн | `docker exec speaches printenv HF_HUB_OFFLINE` | `1` |
+| Язык распознавания | `stt_language.py` (VOICE.md, «Язык распознавания») | `ru` |
+| Русская речь латиницей | Settings → Audio → Language | `ru`, не пусто |
 | Подбор потоков Whisper | `stt-threads-bench.ps1 -Threads 0,12,8` | лучшее значение последним |
 | Руками | микрофон → текст; динамик под ответом → голос; наушники → разговор | всё по-русски |
 
@@ -99,10 +101,10 @@ powershell -ExecutionPolicy Bypass -File .\open-webui\tools\check-stack.ps1
   powershell -ExecutionPolicy Bypass -File .\open-webui\tools\unload-models.ps1
   ```
 - **Вручную, только LLM:** `ollama ps` — имя модели, затем `ollama stop <имя>` (например `ollama stop gemma-4-26b-a4b-heretic-lms`).
-- **Вручную, только голос:** `curl.exe -s http://127.0.0.1:8000/api/ps` — что загружено; `curl.exe -X DELETE http://127.0.0.1:8000/api/ps/<id>` — выгрузить. Грубый вариант: `docker restart speaches`.
+- **Вручную, только голос:** `curl.exe -s http://127.0.0.1:8000/api/ps` — что загружено; выгрузить — `docker restart speaches` (~5 с). **Не** `DELETE /api/ps/<id>`: в этой версии Speaches он вешает распознавание до перезапуска контейнера.
 - **Норма:** `ollama ps` пуст, видеопамять ~1–1,5 ГБ (рабочий стол), `api/ps` Speaches пуст.
 - **Учесть:** следующий вопрос снова загрузит модель (большие — 20–35 с). Botty Home тоже пользуется этой Ollama: если он в этот момент держит `botty-pc`, она тоже выгрузится и загрузится при следующем запросе Botty.
-- **С телефона:** отдельной кнопки нет; можно подключиться к ПК удаленно или просто подождать 5 минут.
+- **С телефона:** в Open WebUI у загруженной модели в списке моделей — «Unload Model» / «Eject» (только админ). Whisper так не выгрузить, он сам уйдет через 5 минут.
 
 ## 7. Ничего не уходит наружу
 

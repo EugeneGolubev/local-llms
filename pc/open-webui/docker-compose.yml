@@ -29,6 +29,9 @@ services:
       WEBUI_NAME: "Local LLM"
       WEBUI_URL: "${WEBUI_URL:-http://localhost:8080}"
       ENABLE_SIGNUP: "false"
+      # Speech-recognition language is a per-user setting (Settings -> Audio -> Language),
+      # set to "ru" in webui.db (tools/stt_language.py). Do NOT set WHISPER_LANGUAGE here:
+      # it would override the user setting and make switching to English impossible.
       # OFFLINE_MODE: "true" is not enabled yet (separate decision, see VOICE.md).
 
   # Speech server: Whisper STT + Piper ru TTS on CPU, so VRAM stays for Ollama.

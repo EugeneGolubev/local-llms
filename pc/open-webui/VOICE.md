@@ -14,7 +14,7 @@
 | `open-webui\.env` | добавлена строка `SPEACHES_HF_OFFLINE=1` (Speaches больше не ходит в Hugging Face) |
 | Docker | образ speaches (~3 ГБ), том `open-webui_hf-hub-cache` (модели), контейнер `speaches` |
 | Open WebUI → Admin → Settings → Audio | STT и TTS переключены на Speaches (записано в `webui.db`, таблица `config`) |
-| `open-webui\tools\` | `set_audio.py` — выставить/откатить Audio; `show_audio.py` — показать Audio из базы; `e2e_audio.py` — сквозной тест изнутри Open WebUI; `voice-test.ps1` — тест и замеры; `stt-threads-bench.ps1` — подбор потоков Whisper; `check-stack.ps1` — проверка всего стека |
+| `open-webui\tools\` | `set_audio.py` — выставить/откатить Audio; `show_audio.py` — показать Audio из базы; `e2e_audio.py` — сквозной тест изнутри Open WebUI; `voice-test.ps1` — тест и замеры; `stt-threads-bench.ps1` — подбор потоков Whisper; `check-stack.ps1` — проверка всего стека; `unload-models.ps1` — выгрузить модели сразу; `stt_language.py` — язык распознавания пользователя; `stt_lang_test.py` — тест языка на коротких фразах |
 | `voice-samples\` | тестовые wav (в `.gitignore`) |
 
 **Не трогали:** Ollama, Botty Home, botty-pc, задачу «Botty Ollama», брандмауэр, Tailscale. `OFFLINE_MODE` в Open WebUI не включён (отдельное решение: он также запрещает Open WebUI скачивать свои модели, например для RAG).
@@ -31,7 +31,35 @@
 | TTS модель | `speaches-ai/piper-ru_RU-irina-medium` |
 | TTS голос | `irina` (для Piper голос задаётся моделью; имя голоса может быть любым) |
 
-Язык распознавания отдельным полем не задан: Whisper определяет его сам, русский распознаётся правильно.
+### Язык распознавания: русский по умолчанию, переключается вручную
+
+Без явного языка Whisper угадывает его по звуку. На коротких фразах с микрофона iPhone он ошибался (`en`, `sk`, `is`) и писал русскую речь латиницей — видно в `docker logs speaches` по строкам `Detected language '…'`.
+
+- Язык — **настройка пользователя** Open WebUI: **Settings → Audio → STT Settings → Language**. Общая для телефона и ПК; Open WebUI отправляет её в Speaches как `language=…` и при диктовке, и в режиме звонка.
+- 2026-12-06 записано `ru` (в `webui.db`, таблица `user`, `settings.ui.audio.stt.language`) скриптом `tools\stt_language.py`. Бэкап до изменения: `backups\webui-db-2026-12-06-pre-stt-lang.db`.
+- **Переключить на английский:** Settings → Audio → Language → `en`, сохранить. Вернуть: `ru`. Пустое поле — снова угадывать. Если на телефоне поле пустое — перезапустить PWA.
+- **Не задавать** `WHISPER_LANGUAGE` в `docker-compose.yml`: перекрывает настройку пользователя, переключение перестанет работать. Админ-настройки языка STT для движка OpenAI в этой версии нет.
+
+Посмотреть текущее значение:
+```powershell
+docker cp .\open-webui\tools\stt_language.py open-webui:/tmp/stt_language.py
+docker exec open-webui python /tmp/stt_language.py /app/backend/data/webui.db
+```
+
+Тест коротких фраз (с языком и без):
+```powershell
+docker cp .\open-webui\tools\stt_lang_test.py open-webui:/tmp/stt_lang_test.py
+docker exec -e PYTHONIOENCODING=utf-8 open-webui python /tmp/stt_lang_test.py
+```
+Синтезированный голос распознаётся верно в обоих вариантах; ошибка была только на живом микрофоне, поэтому окончательная проверка — фраза с телефона.
+
+**Откат:** очистить Settings → Audio → Language. Или: `docker stop open-webui`, `docker run --rm -v open-webui_open-webui:/data -v "${PWD}\open-webui\tools:/s:ro" --entrypoint python ghcr.io/open-webui/open-webui:main /s/stt_language.py /data/webui.db ""`, `docker start open-webui`.
+
+### Выгрузить модели сразу
+
+- **Ollama из интерфейса:** у загруженной модели в списке моделей Open WebUI есть «Unload Model» / «Eject model» (видно «Unloads …»). Только для админа, работает и с телефона.
+- **На ПК:** ярлык `3 Выгрузить модели.cmd` или `tools\unload-models.ps1` — `ollama stop` для загруженных моделей и `docker restart speaches` (~5 с), если в Speaches что-то загружено (`GET http://127.0.0.1:8000/api/ps` → `{"models":[...]}`).
+- **Не использовать `DELETE /api/ps/<id>` и `POST /api/ps/<id>` в Speaches.** В этой версии DELETE для Whisper зависает навсегда (`unload_model` держит нереентерабельный lock, а колбэк выгрузки берёт его ещё раз), после чего любое распознавание висит до `docker restart speaches`. POST для голоса Piper пытается загрузить его как Whisper, падает с 500 и оставляет «мёртвую» запись в `/api/ps`.
 
 Другие голоса: в поле TTS модели указать `speaches-ai/piper-ru_RU-dmitri-medium`, `-denis-medium` или `-ruslan-medium`.
 

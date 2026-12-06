@@ -1,6 +1,9 @@
 ﻿# Unload all models from memory right now, without waiting for the 5-minute idle timeout.
 # Ollama: `ollama stop <model>` for every loaded model (frees VRAM).
-# Speaches: DELETE /api/ps/<model> for every loaded Whisper/Piper model (frees RAM).
+# Speaches: if anything is loaded, `docker restart speaches` (~5 s, frees RAM).
+#   NOT DELETE /api/ps/<model>: in this Speaches version it deadlocks Whisper
+#   (unload_model holds a non-reentrant lock that the unload callback takes again),
+#   after which every transcription hangs until the container is restarted.
 # Nothing else changes; the next request loads the model again (~20-35 s for big LLMs).
 # Run on the PC from the project folder:
 #   powershell -ExecutionPolicy Bypass -File .\open-webui\tools\unload-models.ps1
@@ -13,13 +16,15 @@ foreach ($m in $loaded) { & ollama stop $m; "  stopped $m" }
 
 "== Speaches"
 try {
-  $ps = (Invoke-RestMethod http://127.0.0.1:8000/api/ps).models
+  $ps = (Invoke-RestMethod http://127.0.0.1:8000/api/ps -TimeoutSec 10).models
   if (-not $ps) { "  nothing loaded" }
-  foreach ($m in $ps) {
-    Invoke-RestMethod -Method Delete "http://127.0.0.1:8000/api/ps/$m" | Out-Null
-    "  unloaded $m"
+  else {
+    $ps | ForEach-Object { "  loaded: $_" }
+    & docker restart speaches | Out-Null
+    $n = 0; while ($n -lt 60) { try { if ((Invoke-RestMethod http://127.0.0.1:8000/health -TimeoutSec 2) -eq "OK") { break } } catch {}; $n++; Start-Sleep -Seconds 1 }
+    "  speaches restarted, models unloaded (" + (& docker stats --no-stream --format "{{.MemUsage}}" speaches) + ")"
   }
-} catch { "  Speaches: $($_.Exception.Message) (fallback: docker restart speaches)" }
+} catch { "  Speaches: $($_.Exception.Message)" }
 
 "== Now"
 & ollama ps | Out-Host

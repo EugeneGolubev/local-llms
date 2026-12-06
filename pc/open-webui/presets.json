@@ -12,6 +12,17 @@
       "meta": { "description": "Gemma 4 12B без размышлений" }
     },
     {
+      "id": "gemma-26b-heretic-fast",
+      "name": "Gemma 26B heretic · быстро",
+      "base_model_id": "gemma-4-26b-a4b-heretic-lms:latest",
+      "params": {
+        "system": "Отвечай по-русски, если пользователь не пишет на другом языке. Отвечай по существу, без лишних вступлений. Используй Markdown, когда это помогает.",
+        "think": false,
+        "temperature": 1.0
+      },
+      "meta": { "description": "Gemma 4 26B A4B heretic без размышлений" }
+    },
+    {
       "id": "gemma-26b-heretic-think",
       "name": "Gemma 26B heretic · думать",
       "base_model_id": "gemma-4-26b-a4b-heretic-lms:latest",

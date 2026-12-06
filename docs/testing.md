@@ -2,7 +2,7 @@
 
 Как самому проверить, что всё работает: после перезагрузки ПК, обновления Docker, Open WebUI, Speaches, Tailscale или Ollama, и после отката. Ничего не устанавливает и не меняет.
 
-Все команды — PowerShell на ПК из папки проекта (`AI Projects\Local LLM`). Скрипты лежат в `open-webui\tools\` (в репозитории — [pc/open-webui/tools](../pc/open-webui/tools)). Запуск скриптов: `powershell -ExecutionPolicy Bypass -File <скрипт>`.
+Для частых действий есть ярлыки `.cmd` в корне папки проекта — [pc/launchers](../pc/launchers/README.md). Все команды ниже — PowerShell на ПК из папки проекта (`AI Projects\Local LLM`). Скрипты лежат в `open-webui\tools\` (в репозитории — [pc/open-webui/tools](../pc/open-webui/tools)). Запуск скриптов: `powershell -ExecutionPolicy Bypass -File <скрипт>`.
 
 Формат каждого пункта: **зачем**, **подготовка**, **команда**, **норма**, **если не так**.
 

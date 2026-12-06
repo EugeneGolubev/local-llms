@@ -2,7 +2,7 @@
 
 Личный сервис для работы с локальными LLM из Ollama на домашнем ПК: с ПК и телефона, дома и вне дома, текстом и голосом. Все обрабатывается локально, без платных API и внешних сервисов.
 
-Статус (2026-12-06): проектирование, ничего не развернуто.
+Статус (2026-12-06): этапы 1–5 развернуты на ПК (чат, пресеты, доступ через Tailscale, голос на русском).
 
 ## Документы
 
@@ -10,6 +10,8 @@
 |---|---|
 | [docs/evaluation.md](docs/evaluation.md) | Проверка Open WebUI по требованиям, сравнение с альтернативами, русский голос |
 | [docs/plan.md](docs/plan.md) | Поэтапный план, у каждого этапа — рабочий результат и проверка |
+| [docs/testing.md](docs/testing.md) | Как самому проверить все этапы: команды, скрипты, норма, что делать, если не так |
+| [pc/open-webui/VOICE.md](pc/open-webui/VOICE.md) | Голос: Speaches (Whisper + Piper ru), настройки, замеры, тесты, откат |
 
 ## Требования
 
@@ -32,3 +34,5 @@
 |---|---|
 | 1. Open WebUI на ПК | Готов 2026-12-06: Docker Desktop 4.101.0 (статистика выключена, автозапуск), Open WebUI 0.13.5 на 127.0.0.1:8080, видит 5 моделей Ollama 0.40.21, регистрация закрыта, модель выгружается через 5 мин. Конфиг — [pc/open-webui/docker-compose.yml](pc/open-webui/docker-compose.yml). Бэкап данных — `backups/` на ПК (вне git) |
 | 2. Пресеты моделей | Готов 2026-12-06: 6 пресетов «быстро/думать» для Qwen 9B, Qwen 27B uncensored, Gemma 12B и 26B ([presets.json](pc/open-webui/presets.json)), `botty-pc` скрыт в Open WebUI |
+| 3. Доступ через Tailscale | Готов 2026-12-06: `tailscale serve` по HTTPS внутри tailnet, проверено с iPhone по мобильной сети ([pc/tailscale/README.md](pc/tailscale/README.md)) |
+| 4–5. Голос (STT + TTS, русский) | Развернут 2026-12-06: Speaches на CPU, Whisper large-v3-turbo (~3,75 с на фразу 5 с), 4 голоса Piper ru (озвучка < 1 с), офлайн, выгрузка через 5 мин ([VOICE.md](pc/open-webui/VOICE.md)) |

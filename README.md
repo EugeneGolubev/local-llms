@@ -11,6 +11,7 @@
 | [docs/evaluation.md](docs/evaluation.md) | Проверка Open WebUI по требованиям, сравнение с альтернативами, русский голос |
 | [docs/plan.md](docs/plan.md) | Поэтапный план, у каждого этапа — рабочий результат и проверка |
 | [docs/testing.md](docs/testing.md) | Как самому проверить все этапы: команды, скрипты, норма, что делать, если не так |
+| [docs/images.md](docs/images.md) | Картинки через ComfyUI: что есть на ПК, варианты, рекомендация и план этапа 8 |
 | [pc/open-webui/VOICE.md](pc/open-webui/VOICE.md) | Голос: Speaches (Whisper + Piper ru), настройки, замеры, тесты, откат |
 
 ## Требования
@@ -36,3 +37,4 @@
 | 2. Пресеты моделей | Готов 2026-12-06: 6 пресетов «быстро/думать» для Qwen 9B, Qwen 27B uncensored, Gemma 12B и 26B ([presets.json](pc/open-webui/presets.json)), `botty-pc` скрыт в Open WebUI |
 | 3. Доступ через Tailscale | Готов 2026-12-06: `tailscale serve` по HTTPS внутри tailnet, проверено с iPhone по мобильной сети ([pc/tailscale/README.md](pc/tailscale/README.md)) |
 | 4–5. Голос (STT + TTS, русский) | Развернут 2026-12-06: Speaches на CPU, Whisper large-v3-turbo (~3,75 с на фразу 5 с), 4 голоса Piper ru (озвучка < 1 с), офлайн, выгрузка через 5 мин ([VOICE.md](pc/open-webui/VOICE.md)) |
+| 8. Картинки (ComfyUI) | В работе 2026-12-06: диспетчер картинок [pc/images](pc/images/README.md) проверен на ПК вручную (Krea ~21 с, холодный старт ~2 мин, видеопамять освобождается). Не сделано: подключение в Open WebUI, автозапуск ([images.md](docs/images.md)) |

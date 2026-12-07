@@ -127,6 +127,23 @@ powershell -ExecutionPolicy Bypass -File .\open-webui\tools\check-stack.ps1
 - **Tailscale:** логи клиента выключены (`TS_NO_LOGS_NO_SUPPORT=true` в `C:\ProgramData\Tailscale\tailscaled-env.txt`).
 - **Голос в браузере:** STT engine в Open WebUI — `openai` (наш Speaches), не «Web API» (облачное распознавание браузера).
 
+## 8. Картинки: диспетчер картинок (этап 8)
+
+Подготовка: ComfyUI Desktop закрыт, диспетчер запущен (ярлык `9 Диспетчер картинок (в окне).cmd` или автозапуск). В PowerShell в папке проекта:
+```
+$PY = 'D:\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\.venv\Scripts\python.exe'
+Invoke-RestMethod http://127.0.0.1:8190/health          # ok=true, comfy=off|own|gui, workflows=N
+& $PY .\images\comfy_gate.py --test krea-nvfp4 "a red fox in the snow, photo"
+& $PY .\images\comfy_gate.py --test krea-nvfp4 "рыжая лиса в снегу, фото"
+ollama ps                                                # пусто
+nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader
+& $PY .\images\comfy_gate.py --release                 # stopped; через 5 с память ~1,6 ГБ
+docker exec open-webui curl -s http://host.docker.internal:8190/health
+```
+Норма (2026-12-06): первый запрос ~2 мин (старт ComfyUI ~50 с + загрузка модели), повтор Krea nvfp4 ~21 с, z-image-1024 первый ~60 с; после `--release` или 5 минут простоя видеопамять ~1,6 ГБ, порт 8189 закрыт. Копии — `D:\Comfy-Desktop\ComfyUI-Shared\output\local-llm`.
+
+Если не так: логи `D:\Comfy-Desktop\ComfyUI-Shared\local-llm\comfy-gate.log` и `comfyui-headless.log`. «unknown workflow» — нет файла в `local-llm\workflows`. 429 — идет другая генерация. Тесты без видеокарты: `python -m unittest discover -s pc/images/tests -v`.
+
 ## Шаблон для новых проверок
 
 Новые этапы (WoL, бэкапы) документируются так же: зачем → подготовка → команда → норма → если не так; повторяемые замеры — скриптом в `open-webui\tools\` (UTF-8 с BOM для Windows PowerShell 5.1), с результатами в таблице в документе этапа.

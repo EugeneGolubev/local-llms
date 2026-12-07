@@ -3,3 +3,5 @@ backups/
 voice-samples/
 *.bak-*
 __pycache__/
+*.pyc
+pc/images/images.env

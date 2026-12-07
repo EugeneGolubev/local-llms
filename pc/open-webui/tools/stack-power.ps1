@@ -6,8 +6,10 @@
   -Mode DockerOff  Docker Desktop (с контейнерами) и WSL: `docker desktop stop`, `wsl --shutdown`.
                    Контейнеры при следующем запуске Docker поднимутся сами (restart: unless-stopped).
   -Mode AllOff     Всё, что держит память:
-                     1. модели Ollama (`ollama stop`; сама Ollama и задача «Botty Ollama» остаются,
-                        Botty Home просто загрузит модель заново при следующем запросе);
+                     1. Ollama целиком: выгрузить модели (`ollama stop`), остановить задачу
+                        «Botty Ollama» и закрыть процессы ollama / llama-server (как ярлык 6).
+                        До «Включить всё» агент «ПК» в HA выдает ошибку, а диспетчер Botty Home
+                        отвечает «ПК выключен или на нем не запущена Ollama»;
                      1а. «Botty Status» — агент состояния ПК для дашборда HA (Botty Home, порт 8300):
                         остановить задачу и процесс pythonw с botty_status.py. На дашборде ПК
                         будет «недоступен» до «Включить всё»;
@@ -73,11 +75,28 @@ function Show-Memory($title) {
 # ---------------------------------------------------------------- выключение
 
 function Stop-OllamaModels {
-  Head "Ollama: выгрузить модели (Ollama остается запущенной)"
+  Head "Ollama: выгрузить модели"
   if (-not (Alive "http://127.0.0.1:11434/api/version")) { Say "Ollama не отвечает, пропускаю"; return }
   $loaded = & ollama ps | Select-Object -Skip 1 | Where-Object { $_.Trim() } | ForEach-Object { ($_ -split '\s+')[0] }
   if (-not $loaded) { Say "ничего не загружено"; return }
   foreach ($m in $loaded) { Act "ollama stop $m" { & ollama stop $m } }
+}
+
+function Stop-Ollama {
+  Head "Ollama: остановить задачу «Botty Ollama» и процессы"
+  # Сначала задача: иначе Планировщик перезапустит Ollama после закрытия процесса (перезапуск при сбое).
+  $task = Get-ScheduledTask -TaskName "Botty Ollama" -ErrorAction SilentlyContinue
+  if (-not $task) { Say "задачи «Botty Ollama» нет" }
+  elseif ($task.State -eq "Running") { Act "остановить задачу «Botty Ollama»" { Stop-ScheduledTask -TaskName "Botty Ollama" } }
+  else { Say "задача «Botty Ollama» не запущена ($($task.State))" }
+  if (-not $DryRun) { Start-Sleep 2 }
+  $procs = @(Get-Process ollama, "ollama app", llama-server -ErrorAction SilentlyContinue)
+  $procs += @(Get-CimInstance Win32_Process -Filter "Name like 'python%'" | Where-Object { $_.CommandLine -match 'start_ollama\.pyw' } | ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue })
+  foreach ($p in $procs) { Act "закрыть $($p.ProcessName) (PID $($p.Id))" { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } }
+  if (-not $DryRun) {
+    if (Alive "http://127.0.0.1:11434/api/version" 2) { Warn "Ollama еще отвечает на 127.0.0.1:11434" }
+    else { Say "остановлена: агент «ПК» в HA и большая модель в диспетчере Botty Home недоступны до ярлыка 13" }
+  }
 }
 
 function Stop-BottyStatus {
@@ -201,7 +220,7 @@ if ($DryRun) { Write-Host "Режим dry-run: ничего не меняетс�
 Show-Memory "до"
 switch ($Mode) {
   "DockerOff" { Stop-DockerWsl }
-  "AllOff"    { Stop-OllamaModels; Stop-BottyStatus; Stop-Comfy; Stop-DockerWsl; Stop-Tailscale }
+  "AllOff"    { Stop-OllamaModels; Stop-Ollama; Stop-BottyStatus; Stop-Comfy; Stop-DockerWsl; Stop-Tailscale }
   "AllOn"     { Start-Tailscale; Start-Ollama; Start-BottyStatus; Start-DockerStack; Start-Gate }
 }
 if ($Mode -eq "AllOn" -and -not $DryRun) {

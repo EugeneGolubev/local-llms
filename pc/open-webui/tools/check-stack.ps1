@@ -83,7 +83,7 @@ Write-Host "`n== Botty Home (на ПК)" -ForegroundColor Cyan
 $bottyTasks = @(Get-ScheduledTask -TaskName "Botty*" -ErrorAction SilentlyContinue)
 foreach ($tn in @("Botty Ollama", "Botty Status")) {
   $t = $bottyTasks | Where-Object TaskName -eq $tn
-  if (-not $t) { Warn "задачи «$tn» нет" } elseif ($t.State -eq "Running") { Ok "задача «$tn» запущена" } else { Warn "задача «$tn»: $($t.State)" }
+  if (-not $t) { Warn "задачи «$tn» нет" } elseif ($t.State -eq "Running") { Ok "задача «$tn» запущена" } else { Warn "задача «$tn»: $($t.State) (после ярлыка 12 — норма; запустить — ярлык 13)" }
 }
 $bottyTasks | Where-Object { $_.TaskName -notin @("Botty Ollama", "Botty Status") } | ForEach-Object { "      еще задача: «$($_.TaskName)» ($($_.State))" } | Out-Host
 if ((Http "http://127.0.0.1:8300/health") -eq 200) { Ok "Botty Status /health (127.0.0.1:8300)" } else { Warn "Botty Status не отвечает на 127.0.0.1:8300 (на дашборде HA ПК «недоступен»; запустить — ярлык 13)" }

@@ -8,6 +8,9 @@
   -Mode AllOff     Всё, что держит память:
                      1. модели Ollama (`ollama stop`; сама Ollama и задача «Botty Ollama» остаются,
                         Botty Home просто загрузит модель заново при следующем запросе);
+                     1а. «Botty Status» — агент состояния ПК для дашборда HA (Botty Home, порт 8300):
+                        остановить задачу и процесс pythonw с botty_status.py. На дашборде ПК
+                        будет «недоступен» до «Включить всё»;
                      2. диспетчер картинок и его собственный ComfyUI (освободить + закрыть процесс);
                         ComfyUI Desktop, если открыт, не закрывается: только /free (выгрузить модели);
                      3. Docker Desktop и WSL, как DockerOff;
@@ -15,7 +18,8 @@
                         Доступ с iPhone пропадает до «Включить всё».
                    LM Studio (часть Botty Home) не трогается: только показывается, если запущена.
   -Mode AllOn      Обратно: Tailscale (+ проверка serve), Ollama (задача «Botty Ollama», если не
-                   отвечает), Docker Desktop, контейнеры (`docker compose up -d`), диспетчер картинок
+                   отвечает), Botty Status (задача «Botty Status», если не отвечает /health на
+                   127.0.0.1:8300), Docker Desktop, контейнеры (`docker compose up -d`), диспетчер картинок
                    (в фоне, если есть images\images.env), в конце check-stack.ps1.
 
   До и после печатается расход памяти: свободная RAM, память ВМ WSL (vmmemWSL), видеопамять.
@@ -37,6 +41,8 @@ $Compose = Join-Path $Root "open-webui\docker-compose.yml"
 $GateDir = Join-Path $Root "images"
 $ComfyDir = "D:\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI"
 $TsIpn = "C:\Program Files\Tailscale\tailscale-ipn.exe"
+$BottyStatusTask = "Botty Status"                                    # агент состояния ПК (Botty Home, S12)
+$BottyStatusUrl = "http://127.0.0.1:8300/health"
 
 function Head($m) { Write-Host "`n== $m" -ForegroundColor Cyan }
 function Say($m)  { Write-Host "  $m" }
@@ -72,6 +78,23 @@ function Stop-OllamaModels {
   $loaded = & ollama ps | Select-Object -Skip 1 | Where-Object { $_.Trim() } | ForEach-Object { ($_ -split '\s+')[0] }
   if (-not $loaded) { Say "ничего не загружено"; return }
   foreach ($m in $loaded) { Act "ollama stop $m" { & ollama stop $m } }
+}
+
+function Stop-BottyStatus {
+  Head "Botty Status (агент состояния ПК для дашборда HA)"
+  $task = Get-ScheduledTask -TaskName $BottyStatusTask -ErrorAction SilentlyContinue
+  if (-not $task) { Say "задачи «$BottyStatusTask» нет" }
+  elseif ($task.State -eq "Running") { Act "остановить задачу «$BottyStatusTask»" { Stop-ScheduledTask -TaskName $BottyStatusTask } }
+  else { Say "задача «$BottyStatusTask» не запущена ($($task.State))" }
+  if (-not $DryRun) { Start-Sleep 1 }
+  # Процесс, оставшийся без задачи (например, запущенный вручную).
+  $agent = Get-CimInstance Win32_Process -Filter "Name like 'python%'" |
+    Where-Object { $_.CommandLine -match 'botty_status\.py' -and $_.ProcessId -ne $PID }
+  foreach ($p in $agent) { Act "закрыть процесс botty_status.py (PID $($p.ProcessId))" { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } }
+  if (-not $DryRun) {
+    if (Alive $BottyStatusUrl 2) { Warn "127.0.0.1:8300 еще отвечает" }
+    else { Say "остановлен: на дашборде HA ПК будет «недоступен» до ярлыка 13" }
+  }
 }
 
 function Stop-Comfy {
@@ -138,6 +161,18 @@ function Start-Ollama {
   if (-not $DryRun) { if (WaitFor { Alive "http://127.0.0.1:11434/api/version" } 30) { Say "Ollama отвечает" } else { Warn "Ollama не ответила за 30 с" } }
 }
 
+function Start-BottyStatus {
+  Head "Botty Status (агент состояния ПК для дашборда HA)"
+  if (Alive $BottyStatusUrl) { Say "отвечает"; return }
+  $task = Get-ScheduledTask -TaskName $BottyStatusTask -ErrorAction SilentlyContinue
+  if (-not $task) { Warn "задачи «$BottyStatusTask» нет — пропускаю (ставится в Botty Home, этап S12)"; return }
+  if ($task.State -eq "Running") {
+    Act "задача «$BottyStatusTask» запущена, но не отвечает — останавливаю перед запуском" { Stop-ScheduledTask -TaskName $BottyStatusTask; Start-Sleep 2 }
+  }
+  Act "запустить задачу «$BottyStatusTask»" { Start-ScheduledTask -TaskName $BottyStatusTask }
+  if (-not $DryRun) { if (WaitFor { Alive $BottyStatusUrl } 15) { Say "отвечает на 127.0.0.1:8300" } else { Warn "Botty Status не ответил за 15 с (настройки и скрипт: %USERPROFILE%\botty-status)" } }
+}
+
 function Start-DockerStack {
   Head "Docker Desktop и контейнеры"
   if (-not (DockerUp)) {
@@ -166,8 +201,8 @@ if ($DryRun) { Write-Host "Режим dry-run: ничего не меняетс�
 Show-Memory "до"
 switch ($Mode) {
   "DockerOff" { Stop-DockerWsl }
-  "AllOff"    { Stop-OllamaModels; Stop-Comfy; Stop-DockerWsl; Stop-Tailscale }
-  "AllOn"     { Start-Tailscale; Start-Ollama; Start-DockerStack; Start-Gate }
+  "AllOff"    { Stop-OllamaModels; Stop-BottyStatus; Stop-Comfy; Stop-DockerWsl; Stop-Tailscale }
+  "AllOn"     { Start-Tailscale; Start-Ollama; Start-BottyStatus; Start-DockerStack; Start-Gate }
 }
 if ($Mode -eq "AllOn" -and -not $DryRun) {
   & (Join-Path $PSScriptRoot "check-stack.ps1")

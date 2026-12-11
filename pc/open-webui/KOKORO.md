@@ -1,6 +1,6 @@
 # Голос kokoro-ru (этап 5б, 2026-12-06)
 
-> **Текущее состояние (2026-12-11).** В Open WebUI голос **masha**: владелец сменил его 2026-12-06 → 2026-12-11 со `sveta` после прослушивания. `masha` стоит и по умолчанию в kokoro-ru (`KOKORO_VOICE`), в `set_audio.py kokoro` и в ярлыке 14. Бэкапы до смены: `backups\webui-db-2026-12-11-pre-masha.db`, `backups\docker-compose.yml.2026-12-11-pre-masha`.
+> **Текущее состояние (2026-12-11).** В Open WebUI голос **masha**: 2026-12-11 владелец сменил на него `sveta`, выбранную 2026-12-06. `masha` стоит и по умолчанию в kokoro-ru (`KOKORO_VOICE`), в `set_audio.py kokoro` и в ярлыке 14. Бэкапы до смены: `backups\webui-db-2026-12-11-pre-masha.db`, `backups\docker-compose.yml.2026-12-11-pre-masha`.
 > Голоса **Piper удалены** из Speaches (~240 МБ), теперь Speaches занимается только распознаванием речи. Поэтому Piper в сравнении (ярлык 10) и откат на Piper работают, только если снова скачать голоса (см. «Вернуть голос Piper» ниже).
 
 Более живой русский голос для озвучки ответов: [zaakirio/kokoro-ru](https://huggingface.co/zaakirio/kokoro-ru), это порт Kokoro-82M от сообщества (голоса **sveta**, **masha**, **dima**). Работает в своём контейнере `kokoro-ru` рядом со Speaches, только на процессоре, и видеопамять у Ollama не отбирает. Распознавание речи (Whisper) по-прежнему делает Speaches. Голоса Piper после выбора kokoro удалены.

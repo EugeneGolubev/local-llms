@@ -1,5 +1,7 @@
 # Голос: Speaches на CPU (этапы 4–5, 2026-12-06)
 
+> **Текущее состояние (2026-12-11).** Ответы в Open WebUI озвучивает **kokoro-ru**, голос `masha` ([KOKORO.md](KOKORO.md)). Голоса **Piper удалены** из Speaches (`DELETE /v1/models/speaches-ai/piper-ru_RU-<голос>-medium`, ~240 МБ), так что Speaches теперь только распознаёт речь (Whisper, проверено после удаления). Разделы ниже про Piper описывают историю: `voice-test.ps1` (ярлык 4), сравнение (ярлык 10) и откат `set_audio.py … speaches` работают, только если снова скачать голоса (раздел «Установка с нуля», шаг 3, при `SPEACHES_HF_OFFLINE=0`).
+
 Голосовой ввод (Whisper) и озвучка (Piper, русские голоса) работают локально в контейнере **Speaches** рядом с Open WebUI. Всё на процессоре: видеокарта остаётся моделям Ollama.
 
 Почему CPU, а не GPU: 27B/26B модели занимают ~14,8 из 16 ГБ видеопамяти. В голосовом режиме Whisper загружается раньше LLM, и тогда Ollama частично уходит на процессор и отвечает медленнее. i7-12700KF распознаёт фразу ~5 с звука за ~3,75 с — терпимо.
@@ -60,6 +62,8 @@ docker exec -e PYTHONIOENCODING=utf-8 open-webui python /tmp/stt_lang_test.py
 - **Ollama из интерфейса:** у загруженной модели в списке моделей Open WebUI есть «Unload Model» / «Eject model» (видно «Unloads …»). Только для админа, работает и с телефона.
 - **На ПК:** ярлык `3 Выгрузить модели.cmd` или `tools\unload-models.ps1` — `ollama stop` для загруженных моделей и `docker restart speaches` (~5 с), если в Speaches что-то загружено (`GET http://127.0.0.1:8000/api/ps` → `{"models":[...]}`).
 - **Не использовать `DELETE /api/ps/<id>` и `POST /api/ps/<id>` в Speaches.** В этой версии DELETE для Whisper зависает навсегда (`unload_model` держит нереентерабельный lock, а колбэк выгрузки берёт его ещё раз), после чего любое распознавание висит до `docker restart speaches`. POST для голоса Piper пытается загрузить его как Whisper, падает с 500 и оставляет «мёртвую» запись в `/api/ps`.
+
+Более живой голос kokoro-ru (этап 5б) описан в [KOKORO.md](KOKORO.md).
 
 Другие голоса: в поле TTS модели указать `speaches-ai/piper-ru_RU-dmitri-medium`, `-denis-medium` или `-ruslan-medium`.
 

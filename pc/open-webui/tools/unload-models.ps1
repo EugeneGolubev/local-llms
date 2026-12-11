@@ -4,6 +4,7 @@
 #   NOT DELETE /api/ps/<model>: in this Speaches version it deadlocks Whisper
 #   (unload_model holds a non-reentrant lock that the unload callback takes again),
 #   after which every transcription hangs until the container is restarted.
+# kokoro-ru: POST /api/unload (frees RAM; safe, unlike Speaches).
 # Nothing else changes; the next request loads the model again (~20-35 s for big LLMs).
 # Run on the PC from the project folder:
 #   powershell -ExecutionPolicy Bypass -File .\open-webui\tools\unload-models.ps1
@@ -25,6 +26,12 @@ try {
     "  speaches restarted, models unloaded (" + (& docker stats --no-stream --format "{{.MemUsage}}" speaches) + ")"
   }
 } catch { "  Speaches: $($_.Exception.Message)" }
+
+"== kokoro-ru"
+try {
+  $r = Invoke-RestMethod -Method Post http://127.0.0.1:8880/api/unload -TimeoutSec 30
+  if ($r.unloaded) { "  unloaded (" + (& docker stats --no-stream --format "{{.MemUsage}}" kokoro-ru) + ")" } else { "  nothing loaded" }
+} catch { "  kokoro-ru: $($_.Exception.Message)" }
 
 "== Now"
 & ollama ps | Out-Host

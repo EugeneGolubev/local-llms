@@ -4,6 +4,7 @@
 # Local .env next to this file (not in git):
 #   WEBUI_URL=https://<pc>.<tailnet>.ts.net
 #   SPEACHES_HF_OFFLINE=1        # after the speech models are downloaded (see VOICE.md)
+#   KOKORO_HF_OFFLINE=1          # after kokoro-ru is downloaded (stage 5b, see KOKORO.md)
 services:
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
@@ -11,6 +12,7 @@ services:
     restart: unless-stopped
     depends_on:
       - speaches
+      - kokoro-ru
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
@@ -58,6 +60,27 @@ services:
       HF_HUB_DISABLE_TELEMETRY: "1"
       DO_NOT_TRACK: "1"
 
+  # Stage 5b: kokoro-ru TTS (Russian Kokoro-82M port), ONNX on CPU, OpenAI-compatible.
+  # Built locally from ../kokoro-ru. Open WebUI TTS URL: http://kokoro-ru:8880/v1
+  # Loads on first request, unloads after KOKORO_TTL s idle. See KOKORO.md.
+  kokoro-ru:
+    build: ../kokoro-ru
+    image: local/kokoro-ru:1
+    container_name: kokoro-ru
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8880:8880"   # local checks only
+    volumes:
+      - kokoro-ru-cache:/cache
+    environment:
+      KOKORO_REVISION: "${KOKORO_REVISION:-main}"
+      KOKORO_PRECISION: "fp32"
+      KOKORO_THREADS: "8"
+      KOKORO_TTL: "300"
+      KOKORO_VOICE: "masha"   # default voice (sveta until 2026-12-11)
+      HF_HUB_OFFLINE: "${KOKORO_HF_OFFLINE:-0}"
+
 volumes:
   open-webui:
   hf-hub-cache:
+  kokoro-ru-cache:

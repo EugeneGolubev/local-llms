@@ -14,7 +14,7 @@ hand in Admin -> Settings -> Audio; this script exists because it needs no admin
 
 Modes:
   speaches  - STT/TTS through local Speaches (stages 4-5), voice Piper irina
-  kokoro    - STT through Speaches, TTS through kokoro-ru, voice sveta (stage 5b)
+  kokoro    - STT through Speaches, TTS through kokoro-ru, voice masha (stage 5b; sveta until 2026-12-11)
   revert    - values as they were before (Audio never configured)
 """
 import json
@@ -43,7 +43,7 @@ MODES = {
         "audio.stt.openai.api_key": "local",
         "audio.tts.engine": "openai",
         "audio.tts.model": "kokoro-ru",
-        "audio.tts.voice": "sveta",
+        "audio.tts.voice": "masha",
         "audio.tts.openai.api_base_url": KOKORO_URL,
         "audio.tts.openai.api_key": "local",
     },

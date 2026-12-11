@@ -77,7 +77,7 @@ services:
       KOKORO_PRECISION: "fp32"
       KOKORO_THREADS: "8"
       KOKORO_TTL: "300"
-      KOKORO_VOICE: "sveta"
+      KOKORO_VOICE: "masha"   # default voice (sveta until 2026-12-11)
       HF_HUB_OFFLINE: "${KOKORO_HF_OFFLINE:-0}"
 
 volumes:

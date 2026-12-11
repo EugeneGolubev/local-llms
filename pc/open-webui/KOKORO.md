@@ -1,6 +1,9 @@
 # Голос kokoro-ru (этап 5б, 2026-12-06)
 
-Более живой русский голос для озвучки ответов: [zaakirio/kokoro-ru](https://huggingface.co/zaakirio/kokoro-ru), это порт Kokoro-82M от сообщества (голоса **sveta**, **masha**, **dima**). Работает в своём контейнере `kokoro-ru` рядом со Speaches, только на процессоре, и видеопамять у Ollama не отбирает. Распознавание речи (Whisper) по-прежнему делает Speaches. Piper остаётся запасным голосом.
+> **Текущее состояние (2026-12-11).** В Open WebUI голос **masha**: владелец сменил его 2026-12-06 → 2026-12-11 со `sveta` после прослушивания. `masha` стоит и по умолчанию в kokoro-ru (`KOKORO_VOICE`), в `set_audio.py kokoro` и в ярлыке 14. Бэкапы до смены: `backups\webui-db-2026-12-11-pre-masha.db`, `backups\docker-compose.yml.2026-12-11-pre-masha`.
+> Голоса **Piper удалены** из Speaches (~240 МБ), теперь Speaches занимается только распознаванием речи. Поэтому Piper в сравнении (ярлык 10) и откат на Piper работают, только если снова скачать голоса (см. «Вернуть голос Piper» ниже).
+
+Более живой русский голос для озвучки ответов: [zaakirio/kokoro-ru](https://huggingface.co/zaakirio/kokoro-ru), это порт Kokoro-82M от сообщества (голоса **sveta**, **masha**, **dima**). Работает в своём контейнере `kokoro-ru` рядом со Speaches, только на процессоре, и видеопамять у Ollama не отбирает. Распознавание речи (Whisper) по-прежнему делает Speaches. Голоса Piper после выбора kokoro удалены.
 
 Пути в командах ниже даны от папки проекта на ПК (`AI Projects\Local LLM`). В репозитории сервер лежит в [pc/kokoro-ru](../kokoro-ru), скрипты в [pc/open-webui/tools](tools).
 
@@ -20,9 +23,9 @@
 | `open-webui\docker-compose.yml` | сервис `kokoro-ru` (сборка из `../kokoro-ru`, образ `local/kokoro-ru:1`), том `kokoro-ru-cache`; у `open-webui` в `depends_on` добавлен `kokoro-ru`. Бэкап: `docker-compose.yml.bak-stage5b` |
 | `open-webui\.env` | `KOKORO_HF_OFFLINE=1`, `KOKORO_REVISION=d649c57b239b18c4c384378127cbf01dba039bc1` (коммит модели закреплён) |
 | Docker | образ `local/kokoro-ru:1` (906 МБ), том `open-webui_kokoro-ru-cache` (1,19 ГБ: kokoro-ru 635 МБ, RUAccent 501 МБ) |
-| Open WebUI → Audio | TTS переключён на kokoro-ru, голос sveta (`set_audio.py kokoro`); STT без изменений. Бэкап базы: `backups\webui-db-2026-12-06-pre-kokoro.db` |
+| Open WebUI → Audio | TTS переключён на kokoro-ru (`set_audio.py kokoro`): голос sveta с 2026-12-06, masha с 2026-12-11; STT без изменений. Бэкап базы: `backups\webui-db-2026-12-06-pre-kokoro.db` |
 | `open-webui\tools\` | `tts_compare.py` (сравнение голосов), в `set_audio.py` добавлен режим `kokoro` |
-| ярлык | `10 Сравнить голоса.cmd` |
+| ярлыки | `10 Сравнить голоса.cmd`, `14 Прочитать текст вслух.cmd` (`tools\read_aloud.py`) |
 
 **Не трогали:** Ollama, Botty Home, брандмауэр, Tailscale, контейнер speaches.
 
@@ -33,7 +36,7 @@
 | `KOKORO_PRECISION` | `fp32` | `q8` даёт файл меньше, но качество хуже; не проверяли |
 | `KOKORO_THREADS` | `8` | потоки onnxruntime, по числу производительных ядер, как у Whisper |
 | `KOKORO_TTL` | `300` | через сколько секунд простоя выгружать (`0` значит никогда) |
-| `KOKORO_VOICE` | `sveta` | голос, если клиент прислал неизвестное имя |
+| `KOKORO_VOICE` | `masha` | голос, если клиент прислал неизвестное имя |
 | `HF_HUB_OFFLINE` | из `.env` `KOKORO_HF_OFFLINE` | `1` значит в интернет не ходить |
 
 Имена голосов OpenAI тоже принимаются: `alloy`/`nova` → sveta, `shimmer`/`fable` → masha, `echo`/`onyx` → dima.
@@ -45,7 +48,7 @@
 | TTS engine | OpenAI |
 | TTS URL / ключ | `http://kokoro-ru:8880/v1` / `local` |
 | TTS модель | `kokoro-ru` |
-| TTS голос | `sveta` (или `masha`, `dima`) |
+| TTS голос | `masha` (или `sveta`, `dima`) |
 | STT | без изменений, Speaches (см. [VOICE.md](VOICE.md)) |
 
 ## Установка с нуля
@@ -112,6 +115,15 @@ docker cp open-webui:/tmp/tts-compare .\voice-samples\compare
 
 **Норма:** значения близки к таблице замеров. У kokoro ошибки только в числах, RTF около 0,2.
 
+### Прочитать .txt вслух (ярлык `14 Прочитать текст вслух.cmd`)
+
+Нужно перетащить `.txt` на ярлык или запустить его и ввести путь к файлу. Скрипт `open-webui\tools\read_aloud.py` режет текст на куски по предложениям. Каждый кусок озвучивается и сразу играет, а следующий готовится, пока звучит предыдущий. Весь звук сохраняется в `<имя>.kokoro-<голос>.wav` рядом с текстом. Нужен только Python на Windows (`py -3`), сторонние пакеты не нужны.
+```powershell
+py -3 .\open-webui\tools\read_aloud.py книга.txt                 # голос masha
+py -3 .\open-webui\tools\read_aloud.py книга.txt --voice dima --no-play
+```
+kokoro понимает только знаки препинания (паузы и интонация). Шёпота, вздохов и эмоций у него нет.
+
 ### Одна фраза вручную
 
 ```powershell
@@ -149,6 +161,9 @@ PowerShell из папки проекта. Шаги независимы.
 
 ### 1. Вернуть голос Piper (Speaches)
 
+Голоса Piper удалены 2026-12-11. Сначала скачать их снова, как в разделе «Новые модели или голоса» [VOICE.md](VOICE.md): временно `SPEACHES_HF_OFFLINE=0`, затем `curl.exe -X POST http://127.0.0.1:8000/v1/models/speaches-ai/piper-ru_RU-irina-medium`, затем вернуть `1`.
+
+
 Руками: Admin → Settings → Audio → TTS URL `http://speaches:8000/v1`, модель `speaches-ai/piper-ru_RU-irina-medium`, голос `irina`. Или скриптом:
 ```powershell
 docker stop open-webui
@@ -170,7 +185,7 @@ docker compose -f .\open-webui\docker-compose.yml up -d --remove-orphans
 docker volume rm open-webui_kokoro-ru-cache
 docker image rm local/kokoro-ru:1
 ```
-После этого папку `kokoro-ru\` и ярлык `10 Сравнить голоса.cmd` можно удалить.
+После этого папку `kokoro-ru\` и ярлыки `10 Сравнить голоса.cmd` и `14 Прочитать текст вслух.cmd` можно удалить.
 
 Крайний случай — вернуть базу из `backups\webui-db-2026-12-06-pre-kokoro.db` тем же способом, что в пункте 4 отката в [VOICE.md](VOICE.md) (чаты после бэкапа пропадут).
 
